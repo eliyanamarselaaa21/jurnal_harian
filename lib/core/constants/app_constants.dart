@@ -151,18 +151,18 @@ enum AppNuansa {
 }
 
 /// Data default profil pembuat untuk halaman Profil Pembuat & Pengaturan.
-/// Dapat diubah sesuai identitas mahasiswa/pengembang proyek akhir.
 class CreatorProfileDefaults {
   CreatorProfileDefaults._();
 
-  static const String nama = 'Mahasiswa Pengembang';
-  static const String nim = '2026000001';
+  static const String nama = 'Eliyana Marsela Cikmura';
+  static const String nim = '20240810085';
+  static const String kelas = 'TINFC-2024-04';
   static const String programStudi = 'Teknik Informatika';
-  static const String mataKuliah = 'Pemrograman Multiplatform';
-  static const String universitas = 'Proyek Akhir Kuliah';
-  static const String email = 'pengembang@jurnalharian.app';
-  static const String tentangAplikasi =
-      'Jurnal Harian adalah aplikasi catatan pribadi lintas platform '
-      '(Android & Web) untuk merekam refleksi harian, memantau suasana hati, '
-      'dan mencatat kondisi cuaca secara aman bersama Firebase dan Open-Meteo.';
+  static const String kelasProdi = 'TINFC-2024-04 / Teknik Informatika';
+  static const String universitas = 'Universitas Kuningan';
+  static const String tujuanAplikasi =
+      'Menyediakan ruang menulis pribadi yang aman, tenang, dan mudah diakses '
+      'di Android maupun Web untuk mencatat refleksi harian, memantau '
+      'perkembangan suasana hati, serta merekam kondisi cuaca di setiap momen '
+      'berharga.';
 }
