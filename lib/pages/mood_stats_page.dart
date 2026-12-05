@@ -186,8 +186,9 @@ class _SummaryCardsGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final avgOption = AppMoods.byValue(averageMood.round());
+    final dominantMood = dominantMoodValue;
     final dominantOption =
-        dominantMoodValue != null ? AppMoods.byValue(dominantMoodValue) : null;
+        dominantMood != null ? AppMoods.byValue(dominantMood) : null;
 
     final cards = <Widget>[
       _StatSummaryCard(
