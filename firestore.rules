@@ -1,0 +1,80 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isAuthenticated() && request.auth.uid == uid;
+    }
+
+    function isNonEmptyString(val, maxLen) {
+      return val is string && val.trim().size() > 0 && val.size() <= maxLen;
+    }
+
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['nama', 'email', 'kota', 'nuansa'])
+        && data.keys().hasOnly(['nama', 'email', 'kota', 'lat', 'lon', 'nuansa'])
+        && isNonEmptyString(data.nama, 100)
+        && isNonEmptyString(data.email, 254)
+        && data.kota is string
+        && data.kota.size() <= 100
+        && data.nuansa is string
+        && data.nuansa in ['rose', 'lavender', 'sage', 'ocean']
+        && (!('lat' in data) || data.lat == null || data.lat is number)
+        && (!('lon' in data) || data.lon == null || data.lon is number);
+    }
+
+    function isValidJournalEntry(data) {
+      return data.keys().hasAll([
+          'judul',
+          'isi',
+          'mood',
+          'tag',
+          'tanggal',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'judul',
+          'isi',
+          'mood',
+          'tag',
+          'tanggal',
+          'cuaca',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isNonEmptyString(data.judul, 200)
+        && isNonEmptyString(data.isi, 20000)
+        && data.mood is int
+        && data.mood >= 1
+        && data.mood <= 5
+        && data.tag is list
+        && data.tag.size() <= 15
+        && data.tanggal is timestamp
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && (!('cuaca' in data) || data.cuaca == null || data.cuaca is map);
+    }
+
+    match /users/{uid} {
+      allow read: if isOwner(uid);
+      allow create, update: if isOwner(uid) && isValidUserProfile(request.resource.data);
+      allow delete: if isOwner(uid);
+
+      match /entries/{entryId} {
+        allow read: if isOwner(uid);
+        allow create, update: if isOwner(uid) && isValidJournalEntry(request.resource.data);
+        allow delete: if isOwner(uid);
+      }
+    }
+
+    // Tolak semua akses ke koleksi atau dokumen lain.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

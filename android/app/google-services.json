@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "66521250480",
+    "project_id": "jurnal-harian-4f62b",
+    "storage_bucket": "jurnal-harian-4f62b.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:66521250480:android:77ed600e62780b1382d975",
+        "android_client_info": {
+          "package_name": "com.example.jurnal_harian"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAdvBD7uTFDg1hF5C0zvZeqn0RTXZ-n7Z0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
