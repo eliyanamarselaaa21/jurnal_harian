@@ -7,7 +7,7 @@ Aplikasi multiplatform (**Android & Web**) berbasis Flutter untuk mencatat refle
 ## Identitas Pembuat
 - **Nama:** Eliyana Marsela Cikmura
 - **NIM:** 20240810085
-- **Kelas / Program Studi:** TINFC-2024-04
+- **Kelas / Program Studi:** TINFC-2024-04 / Teknik Informatika
 - **Universitas:** Universitas Kuningan
 
 ---
