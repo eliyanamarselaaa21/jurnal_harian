@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -43,9 +45,14 @@ class AppRouter {
     required this.themeProvider,
     required this.weatherProvider,
   }) {
-    authProvider.addListener(_syncDependentProviders);
+    authProvider.addListener(_onAuthOrSplashChanged);
     _syncDependentProviders();
     router = _buildRouter();
+
+    _splashTimer = Timer(const Duration(seconds: 5), () {
+      _splashCompleted = true;
+      _routerNotifier.notify();
+    });
   }
 
   final AuthProvider authProvider;
@@ -54,12 +61,20 @@ class AppRouter {
   final WeatherProvider weatherProvider;
 
   late final GoRouter router;
+  final _RouterRefreshNotifier _routerNotifier = _RouterRefreshNotifier();
+  Timer? _splashTimer;
+  bool _splashCompleted = false;
 
   String? _lastSyncedUid;
   String? _lastSyncedNuansa;
   String? _lastSyncedCity;
   double? _lastSyncedLat;
   double? _lastSyncedLon;
+
+  void _onAuthOrSplashChanged() {
+    _syncDependentProviders();
+    _routerNotifier.notify();
+  }
 
   void _syncDependentProviders() {
     final uid = authProvider.uid;
@@ -103,14 +118,14 @@ class AppRouter {
   GoRouter _buildRouter() {
     return GoRouter(
       initialLocation: AppRoutes.splash,
-      refreshListenable: authProvider,
+      refreshListenable: _routerNotifier,
       redirect: (context, state) {
         final location = state.matchedLocation;
         final isSplash = location == AppRoutes.splash;
         final isAuthRoute =
             location == AppRoutes.login || location == AppRoutes.register;
 
-        if (authProvider.isInitializing) {
+        if (!_splashCompleted || authProvider.isInitializing) {
           return isSplash ? null : AppRoutes.splash;
         }
 
@@ -205,9 +220,15 @@ class AppRouter {
   }
 
   void dispose() {
-    authProvider.removeListener(_syncDependentProviders);
+    _splashTimer?.cancel();
+    authProvider.removeListener(_onAuthOrSplashChanged);
+    _routerNotifier.dispose();
     router.dispose();
   }
+}
+
+class _RouterRefreshNotifier extends ChangeNotifier {
+  void notify() => notifyListeners();
 }
 
 class _NavDestinationItem {
@@ -236,7 +257,7 @@ class ResponsiveNavigationShell extends StatelessWidget {
   final StatefulNavigationShell navigationShell;
 
   static const List<_NavDestinationItem> _destinations =
-      <_NavDestinationItem>[
+  <_NavDestinationItem>[
     _NavDestinationItem(
       label: 'Beranda',
       compactLabel: 'Beranda',
@@ -286,12 +307,12 @@ class ResponsiveNavigationShell extends StatelessWidget {
               destinations: _destinations
                   .map(
                     (item) => NavigationDestination(
-                      icon: Icon(item.icon),
-                      selectedIcon: Icon(item.selectedIcon),
-                      label: item.compactLabel,
-                      tooltip: item.label,
-                    ),
-                  )
+                  icon: Icon(item.icon),
+                  selectedIcon: Icon(item.selectedIcon),
+                  label: item.compactLabel,
+                  tooltip: item.label,
+                ),
+              )
                   .toList(),
             ),
           );
@@ -314,51 +335,51 @@ class ResponsiveNavigationShell extends StatelessWidget {
                   padding: const EdgeInsets.fromLTRB(12, 16, 12, 20),
                   child: isExtended
                       ? Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: <Widget>[
-                            Container(
-                              padding: const EdgeInsets.all(10),
-                              decoration: BoxDecoration(
-                                color: colorScheme.primaryContainer,
-                                borderRadius: BorderRadius.circular(14),
-                              ),
-                              child: Icon(
-                                Icons.auto_stories_rounded,
-                                color: colorScheme.onPrimaryContainer,
-                                size: 22,
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            Text(
-                              AppConstants.appName,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .titleMedium
-                                  ?.copyWith(fontWeight: FontWeight.w700),
-                            ),
-                          ],
-                        )
-                      : Container(
-                          padding: const EdgeInsets.all(10),
-                          decoration: BoxDecoration(
-                            color: colorScheme.primaryContainer,
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                          child: Icon(
-                            Icons.auto_stories_rounded,
-                            color: colorScheme.onPrimaryContainer,
-                            size: 22,
-                          ),
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      Container(
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: colorScheme.primaryContainer,
+                          borderRadius: BorderRadius.circular(14),
                         ),
+                        child: Icon(
+                          Icons.auto_stories_rounded,
+                          color: colorScheme.onPrimaryContainer,
+                          size: 22,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Text(
+                        AppConstants.appName,
+                        style: Theme.of(context)
+                            .textTheme
+                            .titleMedium
+                            ?.copyWith(fontWeight: FontWeight.w700),
+                      ),
+                    ],
+                  )
+                      : Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: colorScheme.primaryContainer,
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Icon(
+                      Icons.auto_stories_rounded,
+                      color: colorScheme.onPrimaryContainer,
+                      size: 22,
+                    ),
+                  ),
                 ),
                 destinations: _destinations
                     .map(
                       (item) => NavigationRailDestination(
-                        icon: Icon(item.icon),
-                        selectedIcon: Icon(item.selectedIcon),
-                        label: Text(item.label),
-                      ),
-                    )
+                    icon: Icon(item.icon),
+                    selectedIcon: Icon(item.selectedIcon),
+                    label: Text(item.label),
+                  ),
+                )
                     .toList(),
               ),
               const VerticalDivider(width: 1),
