@@ -46,5 +46,5 @@ Aplikasi multiplatform (**Android & Web**) berbasis Flutter untuk mencatat refle
 
    ---
 
-   **## Link Aplikasi Online (Live Web)** 
+**## Link Aplikasi Online (Live Web)** 
 - **Firebase Hosting:** https://jurnal-harian-4f62b.web.app 
