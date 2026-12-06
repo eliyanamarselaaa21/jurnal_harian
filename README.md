@@ -43,3 +43,8 @@ Aplikasi multiplatform (**Android & Web**) berbasis Flutter untuk mencatat refle
    ```bash
    git clone (https://github.com/eliyanamarselaaa21/jurnal_harian.git)
    cd jurnal_harian
+
+   ---
+
+   **## Link Aplikasi Online (Live Web)** 
+- **Firebase Hosting:** https://jurnal-harian-4f62b.web.app 
